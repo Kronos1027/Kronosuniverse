@@ -27,6 +27,7 @@
 #include "game/wildlife_system.hpp"
 #include "game/item_drops.hpp"
 #include "game/survival_system.hpp"
+#include "game/quest_system.hpp"
 #include <iostream>
 #include <cmath>
 #include <algorithm>
@@ -383,16 +384,19 @@ struct GameState {
     PlantSystem* plants = nullptr;
     WildlifeSystem* wildlife = nullptr;
     PlayerInventory* player_inv = nullptr;
+    QuestSystem* quests = nullptr;
 };
 
 // ---- Forward declarations for menu builders ----
 static void build_main_menu(UIManager& ui, GameState& gs);
+static void build_intro_story(UIManager& ui, GameState& gs);
 static void build_settings_menu(UIManager& ui, GameState& gs);
 static void build_credits_menu(UIManager& ui, GameState& gs);
 static void build_pause_menu(UIManager& ui, GameState& gs);
 static void build_inventory_menu(UIManager& ui, GameState& gs);
 static void build_crafting_menu(UIManager& ui, GameState& gs);
 static void build_stats_menu(UIManager& ui, GameState& gs);
+static void build_quest_log(UIManager& ui, GameState& gs);
 static void build_death_screen(UIManager& ui, GameState& gs);
 
 // ---- Menu builders ----
@@ -415,9 +419,7 @@ static void build_main_menu(UIManager& ui, GameState& gs) {
     int btn_y = 240;
     ui.add_button(btn_x, btn_y, 300, 50, "NEW GAME", [&]() {
         gs.audio->play_click();
-        *gs.paused = false;
-        ui.state = UIManager::STATE_PLAYING;
-        ui.clear();
+        build_intro_story(ui, gs);
     });
     ui.add_button(btn_x, btn_y + 70, 300, 50, "SETTINGS", [&]() {
         gs.audio->play_click();
@@ -435,6 +437,51 @@ static void build_main_menu(UIManager& ui, GameState& gs) {
     // Footer
     ui.add_label(20, WINDOW_H - 30, "MADE BY DARLAN (NATSKY) - GITHUB.COM/KRONOS1027", 0.5f, 0.5f, 0.6f, 1.0f);
     ui.add_label(WINDOW_W - 200, WINDOW_H - 30, "CLICK BUTTONS TO NAVIGATE", 0.5f, 0.5f, 0.6f, 1.0f);
+}
+
+static void build_intro_story(UIManager& ui, GameState& gs) {
+    ui.clear();
+    ui.state = UIManager::STATE_NEW_GAME;  // reused as intro/story screen
+
+    ui.add_panel(0, 0, WINDOW_W, WINDOW_H, 0.02f, 0.02f, 0.05f, 1.0f);
+
+    // Title
+    ui.add_label(WINDOW_W/2 - 200, 50, "THE KRONOUNIVERSE", 0.13f, 0.83f, 0.93f, 1.0f);
+    ui.add_label(WINDOW_W/2 - 140, 76, "PROLOGUE", 0.6f, 0.7f, 0.8f, 1.0f);
+
+    // Story paragraphs (one add_label per line)
+    int ly = 130;
+    auto line = [&](const std::string& t, float r=0.8f, float g=0.82f, float b=0.9f) {
+        ui.add_label(80, ly, t, r, g, b, 1.0f);
+        ly += 18;
+    };
+    line("IN THE BEGINNING, THE MULTIVERSE WAS ONE.");
+    line("A SINGLE REALM HELD EVERY WORLD, EVERY STAR, EVERY SOUL.");
+    ly += 6;
+    line("THEN THE GOD-KING KRONOS SHATTERED IT.", 0.9f, 0.5f, 0.2f);
+    line("HE FORGED HIMSELF A THRONE OF BROKEN DIMENSIONS,");
+    line("AND FROM IT HE RULES THE FRAGMENTS THAT REMAIN.");
+    ly += 6;
+    line("YOU WERE A TRAVELER BETWEEN WORLDS.");
+    line("NOW YOU ARE STRANDED ON ONE FRAGMENT,");
+    line("WITH NOTHING BUT YOUR HANDS AND THE WILL TO ENDURE.");
+    ly += 6;
+    line("MINE. CRAFT. BUILD. SURVIVE.", 0.3f, 1.0f, 0.3f);
+    line("GROW STRONG ENOUGH TO BUILD A SHIP,", 0.3f, 1.0f, 0.3f);
+    line("PIERCE THE VEIL BETWEEN WORLDS,", 0.3f, 1.0f, 0.3f);
+    line("AND ONE DAY, DEFEAT KRONOS HIMSELF.", 1.0f, 0.4f, 0.1f);
+    ly += 10;
+    line("- QUESTS GUIDE YOUR ASCENSION (SEE LEFT PANEL) -", 0.6f, 0.6f, 0.7f);
+    line("- EACH MOB SLAIN, EACH BLOCK MINED BRINGS POWER -", 0.6f, 0.6f, 0.7f);
+
+    // Begin button
+    ui.add_button(WINDOW_W/2 - 120, WINDOW_H - 90, 240, 46, "BEGIN", [&]() {
+        gs.audio->play_click();
+        *gs.paused = false;
+        ui.state = UIManager::STATE_PLAYING;
+        ui.clear();
+    });
+    ui.add_label(WINDOW_W/2 - 110, WINDOW_H - 36, "CLICK BEGIN TO START YOUR JOURNEY", 0.5f, 0.5f, 0.6f, 1.0f);
 }
 
 static void build_settings_menu(UIManager& ui, GameState& gs) {
@@ -680,6 +727,7 @@ static void build_crafting_menu(UIManager& ui, GameState& gs) {
                 auto& recipe = recipes[i];
                 if (CraftingSystem::craft(recipe, gs.player_inv->inv, CraftingStation::NONE)) {
                     gs.audio->play_pickup();
+                    if (gs.quests) gs.quests->on_craft_item(recipe.result_item_id);
                     // Refresh menu to update availability
                     build_crafting_menu(ui, gs);
                 } else {
@@ -800,6 +848,62 @@ static void build_stats_menu(UIManager& ui, GameState& gs) {
     });
 }
 
+static void build_quest_log(UIManager& ui, GameState& gs) {
+    ui.clear();
+    ui.state = UIManager::STATE_QUEST_LOG;
+
+    ui.add_panel(0, 0, WINDOW_W, WINDOW_H, 0.04f, 0.05f, 0.08f, 1.0f);
+    ui.add_label(WINDOW_W/2 - 80, 30, "QUEST JOURNAL", 1.0f, 0.85f, 0.2f, 1.0f);
+    ui.add_label(WINDOW_W/2 - 160, 56, "YOUR PATH THROUGH THE MULTIVERSE", 0.6f, 0.6f, 0.7f, 1.0f);
+
+    int y = 90;
+    int active = gs.quests ? gs.quests->count_active() : 0;
+    int ready = gs.quests ? gs.quests->count_completed_unclaimed() : 0;
+    ui.add_label(60, y, "ACTIVE: " + std::to_string(active) + "   READY TO CLAIM: " + std::to_string(ready),
+                0.8f, 0.8f, 0.3f, 1.0f);
+    y += 24;
+
+    if (gs.quests) {
+        for (auto& q : gs.quests->quests) {
+            if (y > WINDOW_H - 80) break;
+            float r, g, b;
+            QuestSystem::get_state_color(q.state, r, g, b);
+            // State tag
+            const char* tag = "???";
+            switch (q.state) {
+                case QuestState::ACTIVE: tag = "[ACTIVE]"; break;
+                case QuestState::COMPLETED: tag = "[DONE!]"; break;
+                case QuestState::CLAIMED: tag = "[CLAIMED]"; break;
+                case QuestState::FAILED: tag = "[FAILED]"; break;
+                default: break;
+            }
+            ui.add_label(60, y, tag, r, g, b, 1.0f);
+            // Title
+            ui.add_label(160, y, q.title, r, g, b, 1.0f);
+            // Progress
+            ui.add_label(520, y, gs.quests->get_progress_string(q), r * 0.7f, g * 0.7f, b * 0.7f, 1.0f);
+            y += 14;
+            // Description
+            ui.add_label(80, y, q.description, 0.7f, 0.7f, 0.75f, 1.0f);
+            y += 14;
+            // Reward
+            std::string rew = "REWARD: " + std::to_string(q.xp_reward) + " XP";
+            if (!q.item_rewards.empty()) {
+                rew += " + ITEMS";
+            }
+            ui.add_label(80, y, rew, 0.5f, 0.8f, 0.5f, 1.0f);
+            y += 20;
+        }
+    }
+
+    ui.add_button(WINDOW_W/2 - 100, WINDOW_H - 50, 200, 36, "CLOSE", [&]() {
+        gs.audio->play_click();
+        ui.state = UIManager::STATE_PLAYING;
+        ui.clear();
+    });
+    ui.add_label(WINDOW_W - 220, WINDOW_H - 30, "J: TOGGLE   ESC: CLOSE", 0.5f, 0.5f, 0.6f, 1.0f);
+}
+
 static void build_death_screen(UIManager& ui, GameState& gs) {
     ui.clear();
     ui.state = UIManager::STATE_DEATH;
@@ -879,6 +983,8 @@ int main() {
     PlantSystem plants;
     WildlifeSystem wildlife;
     PlayerInventory player_inv;
+    QuestSystem quests;
+    quests.init_default_quests();
 
     lighting.add_light(LightSource::TORCH, spawn_x + 80, spawn_y - 20, 100);
     lighting.add_light(LightSource::TORCH, spawn_x - 80, spawn_y - 20, 100);
@@ -955,6 +1061,7 @@ int main() {
     gs.plants = &plants;
     gs.wildlife = &wildlife;
     gs.player_inv = &player_inv;
+    gs.quests = &quests;
 
     // Build initial main menu
     build_main_menu(ui, gs);
@@ -993,6 +1100,10 @@ int main() {
                         audio.play_click();
                     } else if (ui.state == UIManager::STATE_MAIN_MENU) {
                         running = false;
+                    } else if (ui.state == UIManager::STATE_NEW_GAME) {
+                        // ESC on intro/story screen returns to main menu
+                        build_main_menu(ui, gs);
+                        audio.play_click();
                     } else {
                         // Return to pause or playing from sub-menu
                         if (paused) build_pause_menu(ui, gs);
@@ -1006,6 +1117,13 @@ int main() {
                     if (e.key.keysym.sym == SDLK_i) { build_inventory_menu(ui, gs); audio.play_click(); }
                     if (e.key.keysym.sym == SDLK_c) { build_crafting_menu(ui, gs); audio.play_click(); }
                     if (e.key.keysym.sym == SDLK_TAB) { build_stats_menu(ui, gs); audio.play_click(); }
+                    if (e.key.keysym.sym == SDLK_j) {
+                        if (ui.state == UIManager::STATE_QUEST_LOG) {
+                            ui.state = UIManager::STATE_PLAYING; ui.clear(); audio.play_click();
+                        } else if (ui.state == UIManager::STATE_PLAYING) {
+                            build_quest_log(ui, gs); audio.play_click();
+                        }
+                    }
                     if (e.key.keysym.sym == SDLK_q) {
                         weapon_idx = (weapon_idx + 1) % 5;
                         auto* w = reg.get<EquippedWeapon>(player);
@@ -1115,6 +1233,7 @@ int main() {
                                 tbx*BLOCK_SIZE + 8, tby*BLOCK_SIZE + 8,
                                 item_id, drop_count);
                         }
+                        quests.on_mine_block((uint16_t)b->type);
                         world.destroy_block(tbx, tby);
                         if (has_audio) audio.play_mine();
                     }
@@ -1200,6 +1319,7 @@ int main() {
                     int killed = mobs_before - mobs_after;
                     total_kills += killed;
                     player_xp += killed * 10;
+                    for (int kk = 0; kk < killed; kk++) quests.on_kill_mob(0);
                     if (player_xp >= xp_to_next) {
                         player_level++;
                         player_xp -= xp_to_next;
@@ -1287,6 +1407,25 @@ int main() {
                     if (hp) hp->current = hp->max;
                 }
 
+                // ---- Quest system: update progress + auto-claim rewards ----
+                float dist_from_spawn = std::sqrt((pos->x - spawn_x)*(pos->x - spawn_x)
+                                                + (pos->y - spawn_y)*(pos->y - spawn_y));
+                quests.update(FIXED_DT, dist_from_spawn);
+                auto completed_quests = quests.get_completed_unclaimed();
+                for (Quest* cq : completed_quests) {
+                    int qxp = 0;
+                    std::vector<std::pair<uint16_t, int>> qitems;
+                    if (quests.claim_quest(cq->id, qxp, qitems)) {
+                        player_xp += qxp;
+                        for (auto& [iid, cnt] : qitems) {
+                            player_inv.add_item(iid, cnt);
+                        }
+                        audio.play_levelup();
+                        floating_texts.emit(pos->x, pos->y - 40,
+                            "QUEST: " + cq->title, 0.3f, 1.0f, 0.3f);
+                    }
+                }
+
                 input.end_frame(reg);
                 accumulator -= FIXED_DT;
             }
@@ -1303,7 +1442,8 @@ int main() {
 
         if (ui.state == UIManager::STATE_PLAYING || ui.state == UIManager::STATE_PAUSED ||
             ui.state == UIManager::STATE_INVENTORY || ui.state == UIManager::STATE_CRAFTING ||
-            ui.state == UIManager::STATE_STATS || ui.state == UIManager::STATE_DEATH) {
+            ui.state == UIManager::STATE_STATS || ui.state == UIManager::STATE_DEATH ||
+            ui.state == UIManager::STATE_QUEST_LOG) {
             // Render game world
             float vw = WINDOW_W / camera.zoom;
             float vh = WINDOW_H / camera.zoom;
@@ -1732,8 +1872,43 @@ int main() {
                     BitmapFont::draw(renderer, 10, WINDOW_H - 50, dbg, 1.0f, 0.9f, 0.5f, 1.0f);
                 }
 
+                // ---- Quest tracker (left side, below survival stats) ----
+                {
+                    int qx = 10, qy = 110;
+                    int active = quests.count_active();
+                    int ready = quests.count_completed_unclaimed();
+                    // Header
+                    BitmapFont::draw(renderer, qx, qy, "QUESTS", 1.0f, 0.85f, 0.2f, 1.0f);
+                    qy += 14;
+                    if (ready > 0)
+                        BitmapFont::draw(renderer, qx, qy, "REWARD READY!", 0.3f, 1.0f, 0.3f, 1.0f);
+                    else
+                        BitmapFont::draw(renderer, qx, qy, std::to_string(active) + " ACTIVE", 0.8f, 0.8f, 0.3f, 1.0f);
+                    qy += 14;
+                    // Show up to 5 active/completed quests
+                    int shown = 0;
+                    for (auto& q : quests.quests) {
+                        if (shown >= 5) break;
+                        if (q.state == QuestState::ACTIVE || q.state == QuestState::COMPLETED) {
+                            float qr, qg, qb;
+                            QuestSystem::get_state_color(q.state, qr, qg, qb);
+                            // Title (truncate to ~16 chars to fit)
+                            std::string title = q.title;
+                            if (title.size() > 16) title = title.substr(0, 15) + ".";
+                            BitmapFont::draw(renderer, qx, qy, title, qr, qg, qb, 1.0f);
+                            qy += 12;
+                            BitmapFont::draw(renderer, qx + 6, qy, quests.get_progress_string(q),
+                                            qr * 0.8f, qg * 0.8f, qb * 0.8f, 1.0f);
+                            qy += 14;
+                            shown++;
+                        }
+                    }
+                    if (shown == 0)
+                        BitmapFont::draw(renderer, qx, qy, "ALL DONE!", 0.5f, 0.5f, 0.5f, 1.0f);
+                }
+
                 // Help bar at bottom
-                BitmapFont::draw(renderer, 10, WINDOW_H - 18, "WASD:MOVE  E:ATTACK  Q:WEAPON  I:INV  C:CRAFT  TAB:STATS  ESC:PAUSE", 0.5f, 0.5f, 0.6f, 1.0f);
+                BitmapFont::draw(renderer, 10, WINDOW_H - 18, "WASD:MOVE  E:ATTACK  Q:WEAPON  I:INV  C:CRAFT  TAB:STATS  J:QUESTS  ESC:PAUSE", 0.5f, 0.5f, 0.6f, 1.0f);
             }
         } else if (ui.state == UIManager::STATE_MAIN_MENU ||
                    ui.state == UIManager::STATE_SETTINGS ||

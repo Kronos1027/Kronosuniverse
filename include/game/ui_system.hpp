@@ -171,6 +171,7 @@ public:
         STATE_STATS,
         STATE_DEATH,
         STATE_NEW_GAME,
+        STATE_QUEST_LOG,
     };
 
     ScreenState state = STATE_MAIN_MENU;

@@ -2,7 +2,7 @@
 
 > Sandbox 2D pixel art de exploração espacial multiverso com física real.
 
-## Status: v0.7 — Quest System + Survival + Liquids + Power/Redstone — 24 testes passando
+## Status: v0.7 — Quest System integrado + Survival + Liquids + Power/Redstone — 24 testes passando
 
 ### Novidades v0.4
 - **UI System completo**: bitmap font 5x7 (67 caracteres), botões com hover/click, painéis, labels, sliders, slots de inventário
@@ -84,6 +84,7 @@ ctest --output-on-failure  # Run all tests
 - **I**: Menu de inventário
 - **C**: Menu de crafting
 - **TAB**: Menu de estatísticas
+- **J**: Diário de missões (Quest Journal)
 - **F1**: Debug overlay
 - **F2**: Trocar bloco
 - **R**: Forçar mudança de clima
