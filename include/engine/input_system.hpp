@@ -28,7 +28,7 @@ public:
     void update(Registry& reg) {
         const Uint8* keystate = SDL_GetKeyboardState(nullptr);
 
-        reg.each<CharacterController>([&](Entity e, CharacterController& ctrl) {
+        reg.each<CharacterController>([&](Entity /*e*/, CharacterController& ctrl) {
             // Movement
             ctrl.input_left = keystate[SDL_SCANCODE_A] || keystate[SDL_SCANCODE_LEFT];
             ctrl.input_right = keystate[SDL_SCANCODE_D] || keystate[SDL_SCANCODE_RIGHT];
@@ -49,7 +49,7 @@ public:
             if (key == SDL_SCANCODE_SPACE || key == SDL_SCANCODE_W || key == SDL_SCANCODE_UP) {
                 // Set jump_pressed on all entities with CharacterController
                 // (in single-player, there's only one)
-                reg.each<CharacterController>([&](Entity ent, CharacterController& ctrl) {
+                reg.each<CharacterController>([&](Entity /*ent*/, CharacterController& ctrl) {
                     ctrl.input_jump_pressed = true;
                 });
             }
@@ -58,7 +58,7 @@ public:
 
     // Clear edge-triggered inputs at end of frame
     void end_frame(Registry& reg) {
-        reg.each<CharacterController>([&](Entity e, CharacterController& ctrl) {
+        reg.each<CharacterController>([&](Entity /*e*/, CharacterController& ctrl) {
             ctrl.input_jump_pressed = false;
         });
     }

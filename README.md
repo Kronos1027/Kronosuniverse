@@ -2,7 +2,7 @@
 
 > Sandbox 2D pixel art de exploração espacial multiverso com física real.
 
-## Status: v0.4 — 17 fases completas — 163 testes passando
+## Status: v0.7 — Quest System integrado + Survival + Liquids + Power/Redstone — 24 testes passando
 
 ### Novidades v0.4
 - **UI System completo**: bitmap font 5x7 (67 caracteres), botões com hover/click, painéis, labels, sliders, slots de inventário
@@ -53,12 +53,11 @@ include/
 │                   weather_system.hpp, lighting_system.hpp,
 │                   crafting_system.hpp, save_system.hpp,
 │                   ui_system.hpp (NEW v0.4)
-├── audio/          audio_system.hpp
 └── render/         renderer.hpp
 src/
-├── main.cpp        Entry point (v0.4 — full UI + menus)
+├── main.cpp        Entry point (v0.7 — full game + quests)
 └── procedural/     noise.c (FastNoiseLite wrapper)
-tests/              18 arquivos de teste (163 testes individuais)
+tests/              24 arquivos de teste
 third_party/        FastNoiseLite.h (MIT)
 ```
 
@@ -85,6 +84,7 @@ ctest --output-on-failure  # Run all tests
 - **I**: Menu de inventário
 - **C**: Menu de crafting
 - **TAB**: Menu de estatísticas
+- **J**: Diário de missões (Quest Journal)
 - **F1**: Debug overlay
 - **F2**: Trocar bloco
 - **R**: Forçar mudança de clima

@@ -38,7 +38,7 @@ public:
     // Step de simulação (fixed timestep)
     void update(Registry& reg, float dt) {
         // 1. Apply gravity
-        reg.each<Position, Velocity, Mass, RigidBody>([&](Entity e, Position& pos, Velocity& vel, Mass& mass, RigidBody& rb) {
+        reg.each<Position, Velocity, Mass, RigidBody>([&](Entity /*e*/, Position& /*pos*/, Velocity& vel, Mass& /*mass*/, RigidBody& rb) {
             if (rb.is_static) return;
             vel.x += gravity_x * dt;
             vel.y += gravity_y * dt;
@@ -58,14 +58,14 @@ public:
         impulses_.clear();
 
         // 3. Apply linear damping
-        reg.each<Velocity, RigidBody>([&](Entity e, Velocity& vel, RigidBody& rb) {
+        reg.each<Velocity, RigidBody>([&](Entity /*e*/, Velocity& vel, RigidBody& rb) {
             if (rb.is_static) return;
             vel.x *= (1.0f - linear_damping * dt);
             vel.y *= (1.0f - linear_damping * dt);
         });
 
         // 4. Integrate velocity → position
-        reg.each<Position, Velocity, RigidBody>([&](Entity e, Position& pos, Velocity& vel, RigidBody& rb) {
+        reg.each<Position, Velocity, RigidBody>([&](Entity /*e*/, Position& pos, Velocity& vel, RigidBody& rb) {
             if (rb.is_static) return;
             pos.x += vel.x * dt;
             pos.y += vel.y * dt;

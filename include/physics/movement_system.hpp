@@ -43,7 +43,7 @@ public:
     // Update all character movement (called at fixed timestep)
     void update(Registry& reg, float dt, float gravity) {
         reg.each<CharacterController, Position, Velocity, Mass, RigidBody>(
-            [&](Entity e, CharacterController& ctrl, Position& pos, Velocity& vel, Mass& mass, RigidBody& rb) {
+            [&](Entity e, CharacterController& ctrl, Position& /*pos*/, Velocity& vel, Mass& /*mass*/, RigidBody& rb) {
                 if (rb.is_static) return;
 
                 // Get optional components
@@ -275,7 +275,7 @@ public:
         );
 
         // Update animations
-        reg.each<AnimationState>([&](Entity e, AnimationState& anim) {
+        reg.each<AnimationState>([&](Entity /*e*/, AnimationState& anim) {
             anim.frame_time += dt;
             if (anim.frame_time >= anim.frame_duration) {
                 anim.frame_time = 0;
@@ -285,7 +285,7 @@ public:
     }
 
 private:
-    void handle_flying(CharacterController& ctrl, Velocity& vel, Equipment* eq, Species* sp,
+    void handle_flying(CharacterController& ctrl, Velocity& vel, Equipment* eq, Species* /*sp*/,
                        float dt, float gravity) {
         float fly_speed = ctrl.fly_speed;
         float thrust = (eq) ? eq->flight_thrust : 500.0f;
@@ -312,7 +312,7 @@ private:
         }
     }
 
-    void handle_climbing(CharacterController& ctrl, Velocity& vel, float dt, float gravity) {
+    void handle_climbing(CharacterController& ctrl, Velocity& vel, float /*dt*/, float /*gravity*/) {
         // On metal surface with magnetic boots — ignore gravity
         vel.y = 0;
         if (ctrl.input_up) {
@@ -333,7 +333,7 @@ private:
     }
 
     void handle_swimming(CharacterController& ctrl, Velocity& vel, Species* sp,
-                         InventoryWeight* inv, float dt, float gravity) {
+                         InventoryWeight* /*inv*/, float dt, float gravity) {
         float swim_speed = ctrl.swim_speed;
         float swim_friction = 0.3f; // water resistance
 

@@ -171,6 +171,7 @@ public:
         STATE_STATS,
         STATE_DEATH,
         STATE_NEW_GAME,
+        STATE_QUEST_LOG,
     };
 
     ScreenState state = STATE_MAIN_MENU;
@@ -478,7 +479,7 @@ inline const uint8_t BitmapFont::FONT_DATA[][7] = {
     {0x04, 0x04, 0x00, 0x00, 0x00, 0x00, 0x00},
     // "
     {0x0A, 0x0A, 0x00, 0x00, 0x00, 0x00, 0x00},
-    // \
+    //  backslash char
     {0x10, 0x08, 0x08, 0x04, 0x02, 0x02, 0x01},
 };
 

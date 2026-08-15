@@ -269,7 +269,7 @@ public:
     }
 
     // Get all drops that were collected this frame (caller adds to inventory)
-    static std::vector<std::pair<uint16_t, int>> get_collected(Registry& reg) {
+    static std::vector<std::pair<uint16_t, int>> get_collected(Registry& /*reg*/) {
         std::vector<std::pair<uint16_t, int>> result;
         // This would need to be called before destroy - let's use a different approach
         // Actually since we destroy in update, we need a callback system

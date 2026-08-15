@@ -276,7 +276,7 @@ public:
     }
 
     // Get biome at world coordinates
-    Biome get_biome(int world_bx, int world_by) {
+    Biome get_biome(int world_bx, int /*world_by*/) {
         float temp = fnlGetNoise2D(&temp_noise_, (float)world_bx, 0);
         float humid = fnlGetNoise2D(&humid_noise_, 0, (float)world_bx);
         temp = (temp + 1.0f) * 0.5f;  // [0, 1]
