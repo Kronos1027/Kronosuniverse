@@ -16,13 +16,15 @@ int main() {
         inv.max_volume = 200;
 
         Item dirt{1, "Dirt", "", ItemCategory::MATERIAL, ItemRarity::COMMON, 0.5f, 1, 99, 50};
-        assert(inv.add(dirt));
+        bool added = inv.add(dirt);
+        assert(added);
         assert(inv.items.size() == 1);
         assert(inv.items[0].count == 50);
 
         // Add more — should stack up to 99
         Item more_dirt{1, "Dirt", "", ItemCategory::MATERIAL, ItemRarity::COMMON, 0.5f, 1, 99, 60};
-        assert(inv.add(more_dirt));
+        added = inv.add(more_dirt);
+        assert(added);
         // 50+60=110, cap=99, so 99 in first + 11 in second
         assert(inv.items.size() == 2);
         assert(inv.items[0].count == 99);
@@ -40,17 +42,20 @@ int main() {
 
         Item heavy{1, "Steel Block", "", ItemCategory::MATERIAL, ItemRarity::COMMON, 5.0f, 5, 99, 3};
         // 3*5=15 > max_weight=10 → should fail
-        assert(!inv.add(heavy));
+        bool rejected_heavy = !inv.add(heavy);
+        assert(rejected_heavy);
         std::cout << "  Heavy item (15kg > 10kg max) rejected ✓" << std::endl;
 
         Item light{2, "Feather", "", ItemCategory::MATERIAL, ItemRarity::COMMON, 0.1f, 0.1f, 99, 50};
-        assert(inv.add(light)); // 0.1*50=5 < 10 ✓
+        bool added_light = inv.add(light); // 0.1*50=5 < 10 ✓
+        assert(added_light);
         std::cout << "  Weight: " << inv.current_weight() << "/" << inv.max_weight << std::endl;
         assert(inv.current_weight() == 5.0f);
 
         // Try to add too much
         Item too_heavy{3, "Anvil", "", ItemCategory::MATERIAL, ItemRarity::COMMON, 6.0f, 1, 1, 1};
-        assert(!inv.add(too_heavy)); // 5+6=11 > 10
+        bool rejected_too_heavy = !inv.add(too_heavy); // 5+6=11 > 10
+        assert(rejected_too_heavy);
         std::cout << "  ✓ Overweight item rejected" << std::endl;
     }
 
@@ -61,15 +66,18 @@ int main() {
         Item item{1, "Stone", "", ItemCategory::MATERIAL, ItemRarity::COMMON, 1, 1, 99, 10};
         inv.add(item);
 
-        assert(inv.remove(1, 3)); // remove 3
+        bool removed3 = inv.remove(1, 3); // remove 3
+        assert(removed3);
         assert(inv.count_of(1) == 7);
         std::cout << "  After removing 3: " << inv.count_of(1) << " remaining" << std::endl;
 
-        assert(inv.remove(1, 7)); // remove all
+        bool removed_all = inv.remove(1, 7); // remove all
+        assert(removed_all);
         assert(inv.count_of(1) == 0);
         std::cout << "  After removing all: 0" << std::endl;
 
-        assert(!inv.remove(1, 1)); // can't remove from empty
+        bool cant_remove_empty = !inv.remove(1, 1); // can't remove from empty
+        assert(cant_remove_empty);
         std::cout << "  ✓ Remove works correctly" << std::endl;
     }
 
