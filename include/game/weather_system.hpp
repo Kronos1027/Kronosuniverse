@@ -184,7 +184,7 @@ public:
     // Apply wind force to light entities
     void apply_wind(Registry& reg, float dt) {
         if (std::abs(wind_x) < 30) return;
-        reg.each<Velocity, Mass>([&](auto ent, Velocity& v, Mass& m) {
+        reg.each<Velocity, Mass>([&](auto /*ent*/, Velocity& v, Mass& m) {
             if (m.value < 5) {
                 v.x += wind_x * dt * 0.5f / m.value;
             }

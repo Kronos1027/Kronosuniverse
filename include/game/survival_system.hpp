@@ -49,7 +49,7 @@ struct SurvivalStats {
 class SurvivalSystem {
 public:
     static void update(Registry& reg, float dt, float ambient_temp, bool in_dark_cave, bool is_moving, bool is_running) {
-        reg.each<SurvivalStats, Health>([&](auto ent, SurvivalStats& s, Health& hp) {
+        reg.each<SurvivalStats, Health>([&](auto /*ent*/, SurvivalStats& s, Health& hp) {
             // Decay hunger and thirst
             s.hunger = std::max(0.0f, s.hunger - s.hunger_decay * dt);
             s.thirst = std::max(0.0f, s.thirst - s.thirst_decay * dt);

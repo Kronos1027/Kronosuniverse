@@ -251,7 +251,7 @@ public:
     std::vector<Wildlife> animals;
     static constexpr int MAX_WILDLIFE = 30;
 
-    void spawn_for_biome(World& world, BiomeType biome, float center_x, float center_y, uint32_t seed) {
+    void spawn_for_biome(World& /*world*/, BiomeType biome, float center_x, float center_y, uint32_t /*seed*/) {
         if ((int)animals.size() >= MAX_WILDLIFE) return;
         int count_to_spawn = 1 + (rand() % 3);
         for (int i = 0; i < count_to_spawn && (int)animals.size() < MAX_WILDLIFE; i++) {
@@ -334,7 +334,6 @@ public:
             w.wander_timer -= dt;
             if (w.wander_timer <= 0) {
                 // Pick new wander target
-                float range = 100;
                 w.wander_target_x = w.x + ((float)(rand()%200) - 100);
                 if (w.type == WildlifeType::BIRD || w.type == WildlifeType::BUTTERFLY ||
                     w.type == WildlifeType::BEE || w.type == WildlifeType::FIREFLY) {

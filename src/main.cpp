@@ -1,5 +1,5 @@
 #define _USE_MATH_DEFINES
-// KronoUniverse v0.4 — Full UI System + Menus
+// KronoUniverse v0.7 — Survival + Liquids + Power/Redstone + Quests
 //
 // NEW IN v0.4:
 // - Complete menu system: Main Menu, Pause, Settings, Inventory, Crafting, Stats, Death
@@ -343,7 +343,7 @@ static void resolve_mob_collision(Registry& reg, Entity mob, World& world) {
 
 static void projectile_world_collision(Registry& reg, World& world) {
     std::vector<Entity> to_destroy;
-    reg.each<Position, AABBCollider, Projectile>([&](auto ent, Position& pos, AABBCollider& col, Projectile& proj) {
+    reg.each<Position, AABBCollider, Projectile>([&](auto ent, Position& pos, AABBCollider& /*col*/, Projectile& /*proj*/) {
         int bx = (int)(pos.x / BLOCK_SIZE);
         int by = (int)(pos.y / BLOCK_SIZE);
         Block* b = world.get_block(bx, by);
@@ -405,7 +405,7 @@ static void build_main_menu(UIManager& ui, GameState& gs) {
 
     // Title
     ui.add_label(WINDOW_W/2 - 200, 80, "KRONOUNIVERSE", 0.13f, 0.83f, 0.93f, 1.0f);
-    ui.add_label(WINDOW_W/2 - 180, 110, "V0.4 - MULTIVERSO EDITION", 0.6f, 0.7f, 0.8f, 1.0f);
+    ui.add_label(WINDOW_W/2 - 180, 110, "V0.7 - MULTIVERSO EDITION", 0.6f, 0.7f, 0.8f, 1.0f);
 
     // Subtitle
     ui.add_label(WINDOW_W/2 - 240, 150, "EXPLORE. CRAFT. CONQUER. ASCEND.", 0.9f, 0.7f, 0.2f, 1.0f);
@@ -837,11 +837,11 @@ static void build_death_screen(UIManager& ui, GameState& gs) {
 }
 
 int main() {
-    std::cout << "=== KronoUniverse v0.4 ===" << std::endl;
+    std::cout << "=== KronoUniverse v0.7 ===" << std::endl;
     std::cout << "Full UI System + Menus" << std::endl;
 
     Renderer renderer;
-    if (!renderer.init(WINDOW_W, WINDOW_H, "KronoUniverse v0.4")) return 1;
+    if (!renderer.init(WINDOW_W, WINDOW_H, "KronoUniverse v0.7")) return 1;
 
     SimpleAudio audio;
     bool has_audio = audio.init();
@@ -1186,16 +1186,16 @@ int main() {
 
                 // Count mobs before AI update
                 int mobs_before = 0;
-                reg.each<MobAI>([&](auto e, MobAI&) { mobs_before++; });
+                reg.each<MobAI>([&](auto /*e*/, MobAI&) { mobs_before++; });
 
                 MobAISystem::update(reg, player, FIXED_DT, GAME_GRAVITY);
-                reg.each<Position, AABBCollider, MobAI>([&](auto ent, Position& p, AABBCollider& c, MobAI& ai) {
+                reg.each<Position, AABBCollider, MobAI>([&](auto ent, Position& /*p*/, AABBCollider& /*c*/, MobAI& /*ai*/) {
                     resolve_mob_collision(reg, ent, world);
                 });
 
                 // Count kills (mobs that died)
                 int mobs_after = 0;
-                reg.each<MobAI>([&](auto e, MobAI&) { mobs_after++; });
+                reg.each<MobAI>([&](auto /*e*/, MobAI&) { mobs_after++; });
                 if (mobs_after < mobs_before) {
                     int killed = mobs_before - mobs_after;
                     total_kills += killed;
@@ -1423,7 +1423,7 @@ int main() {
             }
 
             // Render item drops
-            reg.each<Position, ItemDrop>([&](auto ent, Position& p, ItemDrop& drop) {
+            reg.each<Position, ItemDrop>([&](auto /*ent*/, Position& p, ItemDrop& drop) {
                 if (p.x < camera.left() - 50 || p.x > camera.right() + 50) return;
                 float r, g, b;
                 item_color(drop.item_id, r, g, b);
@@ -1439,7 +1439,7 @@ int main() {
             });
 
             // Render mobs
-            reg.each<Position, AABBCollider, MobAI, Health>([&](auto ent, Position& p, AABBCollider& c, MobAI& ai, Health& hp) {
+            reg.each<Position, AABBCollider, MobAI, Health>([&](auto /*ent*/, Position& p, AABBCollider& c, MobAI& ai, Health& hp) {
                 if (hp.current <= 0) return;
                 float r, g, b;
                 MobAISystem::get_mob_color(ai.type, r, g, b);
@@ -1466,7 +1466,7 @@ int main() {
             });
 
             // Projectiles
-            reg.each<Position, Velocity, Projectile>([&](auto ent, Position& p, Velocity& v, Projectile& proj) {
+            reg.each<Position, Velocity, Projectile>([&](auto /*ent*/, Position& p, Velocity& v, Projectile& proj) {
                 float r, g, b;
                 switch (proj.damage_type) {
                     case DamageType::FIRE: r=1.0f; g=0.5f; b=0.1f; break;
@@ -1487,7 +1487,6 @@ int main() {
             // Player
             if (ui.state != UIManager::STATE_DEATH) {
                 auto* ppos = reg.get<Position>(player);
-                auto* pvel = reg.get<Velocity>(player);
                 auto* pctrl = reg.get<CharacterController>(player);
                 auto* php = reg.get<Health>(player);
 
@@ -1705,7 +1704,7 @@ int main() {
                 int mm_size = 200;
                 renderer.draw_rect(mm_x, mm_y, mm_size, mm_size, 0.05f, 0.05f, 0.07f, 0.7f);
                 renderer.draw_rect(mm_x + mm_size/2 - 2, mm_y + mm_size/2 - 2, 4, 4, 0.13f, 0.83f, 0.93f);
-                reg.each<Position, MobAI, Health>([&](auto ent, Position& mp, MobAI& mai, Health& mh) {
+                reg.each<Position, MobAI, Health>([&](auto /*ent*/, Position& mp, MobAI& mai, Health& mh) {
                     if (mh.current <= 0) return;
                     auto* pp = reg.get<Position>(player);
                     float dx = mp.x - pp->x;

@@ -133,7 +133,7 @@ class CombatSystem {
 public:
     // Update status effects on entity
     static void update_statuses(Registry& reg, float dt) {
-        reg.each<Health, StatusContainer>([&](auto entity, Health& hp, StatusContainer& sc) {
+        reg.each<Health, StatusContainer>([&](auto /*entity*/, Health& hp, StatusContainer& sc) {
             for (auto it = sc.effects.begin(); it != sc.effects.end(); ) {
                 auto& s = *it;
                 s.elapsed += dt;
@@ -174,7 +174,7 @@ public:
 
     // Update cooldowns
     static void update_cooldowns(Registry& reg, float dt) {
-        reg.each<EquippedWeapon>([&](auto entity, EquippedWeapon& w) {
+        reg.each<EquippedWeapon>([&](auto /*entity*/, EquippedWeapon& w) {
             if (w.cooldown_timer > 0) w.cooldown_timer -= dt;
             if (w.attacking) {
                 w.attack_anim_time += dt;
